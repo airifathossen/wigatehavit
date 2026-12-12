@@ -21,6 +21,7 @@
   --font-num: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
   --font-clock: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
 }
+:root { color-scheme: light dark; }
 * { box-sizing: border-box; }
 body {
   background: transparent; color: var(--fg); font-family: var(--font-body);
@@ -32,10 +33,11 @@ body {
 }
 .stage { flex: none; }
 .card {
-  position: relative; isolation: isolate; width: 440px; min-height: 440px; flex: none; transform-origin: top left;
+  position: relative; isolation: isolate; width: 460px; min-height: 460px; flex: none; transform-origin: top left;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 22px;
   color: var(--fg); border-radius: 40px; border: 1px solid rgba(255,255,255,0.18);
   background:
+    radial-gradient(46% 38% at 50% 44%, rgba(63,197,157,0.20), transparent 70%),
     radial-gradient(120% 80% at 0% 0%, rgba(63,197,157,0.30), transparent 55%),
     radial-gradient(90% 70% at 100% 100%, rgba(31,159,126,0.28), transparent 60%),
     linear-gradient(145deg, #0f4d3d, #06251f);
@@ -43,26 +45,24 @@ body {
 }
 .card::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1.3px);
-  background-size: 20px 20px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%);
-  mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 32%);
 }
-.top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 12px; flex-wrap: wrap; }
+.top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.10); }
 .label { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 .label b { display: block; margin-top: 2px; font-family: var(--font-num); font-size: 1.1rem; letter-spacing: 0.03em; text-transform: none; color: var(--fg); font-weight: 600; }
 .clock { text-align: right; line-height: 1.25; }
 .clock b { display: block; font-family: var(--font-clock); font-weight: 600; font-size: 0.95rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .clock span { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.ring { position: relative; width: 168px; max-width: 100%; aspect-ratio: 1; flex: none; }
+.ring { position: relative; width: 224px; max-width: 100%; aspect-ratio: 1; flex: none; }
 .ring::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 70%); border: 1px solid rgba(255,255,255,0.08); }
 .ring svg { position: relative; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring circle { fill: none; stroke-width: 10; }
 .ring .track { stroke: var(--track); }
 .ring .bar { stroke: url(#g); stroke-linecap: round; transition: stroke-dashoffset 0.9s ease; }
 .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.center small { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.days { font-family: var(--font-num); font-weight: 700; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.center small { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.days.long { font-size: 4rem; }
+.days { font-family: var(--font-num); font-weight: 700; font-size: 5.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .live {
   font-family: var(--font-clock); font-weight: 600; font-size: 1.45rem; font-variant-numeric: tabular-nums; letter-spacing: 0.08em;
   padding: 6px 18px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--glass-line);
@@ -130,6 +130,12 @@ body { margin: 0; }
   var $ = function (id) { return document.getElementById(id); };
   var p2 = function (n) { return n < 10 ? "0" + n : "" + n; };
 
+  // Optional page colour from the link, e.g. ?bg=191919, to blend into a Notion page if the frame shows a white box.
+  try {
+    var bgParam = new URLSearchParams(location.search).get("bg");
+    if (bgParam && /^[0-9a-fA-F]{3,8}$/.test(bgParam)) document.documentElement.style.background = "#" + bgParam;
+  } catch (e) {}
+
   function nowMs() {
     var p = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Dhaka", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
@@ -157,6 +163,7 @@ body { margin: 0; }
     $("clockTime").textContent = now.toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit" });
     $("clockDate").textContent = now.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short", year: "numeric" });
     $("days").textContent = dayNo;
+    $("days").classList.toggle("long", dayNo >= 100);
     $("live").textContent = p2(h) + ":" + p2(m) + ":" + p2(sec);
 
     var prev = 0, next = null;
@@ -186,7 +193,7 @@ body { margin: 0; }
 
   // Scale the whole tile to fit the frame it is shown in, so a narrow Notion embed shrinks it instead of stretching it tall.
   function fit() {
-    var cs = getComputedStyle(document.body), card = $("card"), W = 440, H = card.offsetHeight;
+    var cs = getComputedStyle(document.body), card = $("card"), W = 460, H = card.offsetHeight;
     var aw = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var ah = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     var sc = Math.min(aw / W, ah / H, 1.5);
