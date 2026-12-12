@@ -1,89 +1,52 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Habit-free days</title>
-<meta name="claude:search" content="A square glass-style day counter widget for a bad habit you gave up, shaped like an app tile. Shows the day number in a gradient progress ring, a live digital-clock timer, a live Dhaka clock, the next goal, milestone chips and a restart button. Made to embed in a Notion page. Also called a streak counter.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one square frosted-glass tile like a phone-home-screen widget. Top row: habit name left, live clock right. Then ring, digital timer, next goal, milestone chips, restart button. */
+/* Layout: only the tile exists, on a transparent page. Fixed 440px design that is scaled to fit the frame. Top row: habit name left, live clock right. Then ring, digital timer, next goal, milestone chips, restart button. */
 :root {
-  --bg: #e4f0ec;
-  --fg: #0f2a26;
-  --muted: #53706a;
-  --glass: rgba(255,255,255,0.58);
-  --glass-strong: rgba(255,255,255,0.8);
-  --glass-line: rgba(255,255,255,0.85);
-  --shadow: 0 12px 40px rgba(20,80,70,0.16);
+  --fg: #eafaf4;
+  --muted: #a9d6c6;
+  --glass: rgba(255,255,255,0.08);
+  --glass-strong: rgba(255,255,255,0.14);
+  --glass-line: rgba(255,255,255,0.22);
   --a1: #3fc59d;
-  --a2: #1f9f7e;
+  --a2: #8ff0cf;
   --on-accent: #06281e;
-  --blob1: #8be3c8;
-  --blob2: #b6efdc;
-  --blob3: #e3f6b4;
-  --track: rgba(15,42,38,0.10);
+  --track: rgba(255,255,255,0.14);
   --font-body: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
   --font-num: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
   --font-clock: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #07131a; --fg: #e8f5f2; --muted: #93b2ac;
-    --glass: rgba(255,255,255,0.07); --glass-strong: rgba(255,255,255,0.12); --glass-line: rgba(255,255,255,0.16);
-    --shadow: 0 12px 40px rgba(0,0,0,0.5);
-    --a1: #3fc59d; --a2: #7be0bf; --blob1: #0f6b55; --blob2: #14705e; --blob3: #4d6b1f;
-    --track: rgba(255,255,255,0.12); color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #07131a; --fg: #e8f5f2; --muted: #93b2ac;
-  --glass: rgba(255,255,255,0.07); --glass-strong: rgba(255,255,255,0.12); --glass-line: rgba(255,255,255,0.16);
-  --shadow: 0 12px 40px rgba(0,0,0,0.5);
-  --a1: #3fc59d; --a2: #7be0bf; --blob1: #0f6b55; --blob2: #14705e; --blob3: #4d6b1f;
-  --track: rgba(255,255,255,0.12); color-scheme: dark;
-}
 * { box-sizing: border-box; }
 body {
-  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  background: transparent; color: var(--fg); font-family: var(--font-body);
   font-size: 15px; line-height: 1.45; min-height: 100vh;
   display: flex; align-items: center; justify-content: center;
-  padding-block: 16px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
 }
-.mesh {
-  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+.stage { flex: none; }
+.card {
+  position: relative; isolation: isolate; width: 440px; min-height: 440px; flex: none; transform-origin: top left;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 22px;
+  color: var(--fg); border-radius: 40px; border: 1px solid rgba(255,255,255,0.18);
   background:
-    radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--blob1) 60%, transparent), transparent 70%),
-    radial-gradient(55% 50% at 92% 88%, color-mix(in srgb, var(--blob2) 60%, transparent), transparent 70%),
-    radial-gradient(40% 40% at 85% 12%, color-mix(in srgb, var(--blob3) 45%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--bg), color-mix(in srgb, var(--blob2) 18%, var(--bg)));
+    radial-gradient(120% 80% at 0% 0%, rgba(63,197,157,0.30), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(31,159,126,0.28), transparent 60%),
+    linear-gradient(145deg, #0f4d3d, #06251f);
+  box-shadow: 0 10px 28px rgba(4,40,32,0.38), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px rgba(255,255,255,0.05);
 }
-.mesh::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, var(--fg) 16%, transparent) 1px, transparent 1.3px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 78%);
-}
-.blob { position: absolute; border-radius: 50%; filter: blur(65px); opacity: 0.8; animation: drift 16s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translate(28px, -22px) scale(1.1); } }
-.b1 { width: 300px; height: 300px; background: var(--blob1); top: -90px; left: -80px; }
-.b2 { width: 320px; height: 320px; background: var(--blob2); bottom: -120px; right: -90px; }
-.b3 { width: 220px; height: 220px; background: var(--blob3); top: 40%; left: 55%; opacity: 0.45; animation-delay: -8s; }
-.b2 { animation-delay: -4s; }
-.card {
-  position: relative; width: min(100%, 440px); aspect-ratio: 1; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 20px;
-  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 40px;
-  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.4);
-}
-/* Deep emerald glass for the tile, with its own light text colours in both themes. */
-.card {
-  --fg: #eafaf4; --muted: #a9d6c6;
-  --glass: rgba(255,255,255,0.08); --glass-strong: rgba(255,255,255,0.14); --glass-line: rgba(255,255,255,0.22);
-  --track: rgba(255,255,255,0.16);
-  background: linear-gradient(145deg, rgba(16,78,62,0.82), rgba(7,38,33,0.78));
-  color: var(--fg);
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1.3px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%);
 }
 .top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 12px; flex-wrap: wrap; }
 .label { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
@@ -92,7 +55,8 @@ body {
 .clock b { display: block; font-family: var(--font-clock); font-weight: 600; font-size: 0.95rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .clock span { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .ring { position: relative; width: 168px; max-width: 100%; aspect-ratio: 1; flex: none; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 70%); border: 1px solid rgba(255,255,255,0.08); }
+.ring svg { position: relative; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring circle { fill: none; stroke-width: 10; }
 .ring .track { stroke: var(--track); }
 .ring .bar { stroke: url(#g); stroke-linecap: round; transition: stroke-dashoffset 0.9s ease; }
@@ -102,6 +66,7 @@ body {
 .live {
   font-family: var(--font-clock); font-weight: 600; font-size: 1.45rem; font-variant-numeric: tabular-nums; letter-spacing: 0.08em;
   padding: 6px 18px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
 }
 .next { font-size: 0.7rem; letter-spacing: 0.03em; text-align: center; text-wrap: balance; color: var(--muted); }
 .next b { color: var(--fg); font-weight: 600; }
@@ -114,19 +79,19 @@ body {
 .btn {
   font: inherit; font-weight: 600; font-size: 0.68rem; letter-spacing: 0.05em; cursor: pointer; color: var(--fg);
   padding: 8px 18px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .btn:hover { background: var(--glass); }
 .btn:focus-visible { outline: 2px solid var(--a2); outline-offset: 2px; }
 .btn.go { color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); }
 .ask { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 0.68rem; letter-spacing: 0.03em; color: var(--muted); }
 .ask[hidden], .btn[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .ring .bar { transition: none; } .blob { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ring .bar { transition: none; } }
+body { margin: 0; }
 </style>
-
-<div class="mesh" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-
-<main class="card">
+</head>
+<body>
+<div class="stage" id="stage">
+<main class="card" id="card">
   <div class="top">
     <div class="label">Staying away from<b>Bad Habit</b></div>
     <div class="clock"><b id="clockTime">--:--:--</b><span id="clockDate"></span></div>
@@ -154,6 +119,7 @@ body {
     <button class="btn" id="noBtn" type="button">Cancel</button>
   </div>
 </main>
+</div>
 
 <script>
 (function () {
@@ -217,9 +183,24 @@ body {
     $("ask").hidden = true; $("restartBtn").hidden = false;
     tick();
   });
-  tick();
-  setInterval(tick, 1000);
+
+  // Scale the whole tile to fit the frame it is shown in, so a narrow Notion embed shrinks it instead of stretching it tall.
+  function fit() {
+    var cs = getComputedStyle(document.body), card = $("card"), W = 440, H = card.offsetHeight;
+    var aw = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var ah = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var sc = Math.min(aw / W, ah / H, 1.5);
+    if (!(sc > 0)) sc = 1;
+    card.style.transform = "scale(" + sc + ")";
+    $("stage").style.width = (W * sc) + "px";
+    $("stage").style.height = (H * sc) + "px";
+  }
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  ["restartBtn", "noBtn", "yesBtn"].forEach(function (id) { $(id).addEventListener("click", function () { setTimeout(fit, 0); }); });
+  tick(); fit();
+  setInterval(function () { tick(); fit(); }, 1000);
 })();
 </script>
-
-</body></html>
+</body>
+</html>
