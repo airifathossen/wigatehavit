@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Habit-free days</title>
-<meta name="claude:search" content="A glass-style day counter widget for a bad habit you gave up. Shows the day number in a gradient progress ring, a live hours, minutes and seconds timer, the next goal and milestone chips for 7, 30, 90, 180 and 365 days. Small card made to embed in a Notion page. Also called a streak counter.">
+<meta name="claude:search" content="A square glass-style day counter widget for a bad habit you gave up, shaped like an app tile. Shows the day number in a gradient progress ring, a live digital-clock timer, a live Dhaka clock, the next goal, milestone chips and a restart button. Made to embed in a Notion page. Also called a streak counter.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one centered frosted-glass card over a soft colour mesh; label, ring, timer, next goal, milestone chips stacked. */
+/* Layout: one square frosted-glass tile like a phone-home-screen widget. Top row: habit name left, live clock right. Then ring, digital timer, next goal, milestone chips, restart button. */
 :root {
   --bg: #e4f0ec;
   --fg: #0f2a26;
@@ -13,21 +13,23 @@
   --glass-strong: rgba(255,255,255,0.8);
   --glass-line: rgba(255,255,255,0.85);
   --shadow: 0 12px 40px rgba(20,80,70,0.16);
-  --a1: #14b8a6;
-  --a2: #6366f1;
-  --blob1: #5eead4;
-  --blob2: #a5b4fc;
-  --blob3: #fde68a;
+  --a1: #3fc59d;
+  --a2: #1f9f7e;
+  --on-accent: #06281e;
+  --blob1: #8be3c8;
+  --blob2: #b6efdc;
+  --blob3: #e3f6b4;
   --track: rgba(15,42,38,0.10);
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-num: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-num: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-clock: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #07131a; --fg: #e8f5f2; --muted: #93b2ac;
     --glass: rgba(255,255,255,0.07); --glass-strong: rgba(255,255,255,0.12); --glass-line: rgba(255,255,255,0.16);
     --shadow: 0 12px 40px rgba(0,0,0,0.5);
-    --a1: #2dd4bf; --a2: #818cf8; --blob1: #0f766e; --blob2: #4338ca; --blob3: #7c5a10;
+    --a1: #3fc59d; --a2: #7be0bf; --blob1: #0f6b55; --blob2: #14705e; --blob3: #4d6b1f;
     --track: rgba(255,255,255,0.12); color-scheme: dark;
   }
 }
@@ -35,7 +37,7 @@
   --bg: #07131a; --fg: #e8f5f2; --muted: #93b2ac;
   --glass: rgba(255,255,255,0.07); --glass-strong: rgba(255,255,255,0.12); --glass-line: rgba(255,255,255,0.16);
   --shadow: 0 12px 40px rgba(0,0,0,0.5);
-  --a1: #2dd4bf; --a2: #818cf8; --blob1: #0f766e; --blob2: #4338ca; --blob3: #7c5a10;
+  --a1: #3fc59d; --a2: #7be0bf; --blob1: #0f6b55; --blob2: #14705e; --blob3: #4d6b1f;
   --track: rgba(255,255,255,0.12); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -47,62 +49,88 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.mesh { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.blob { position: absolute; border-radius: 50%; filter: blur(65px); opacity: 0.8; }
+.mesh {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 12% 8%, color-mix(in srgb, var(--blob1) 60%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 92% 88%, color-mix(in srgb, var(--blob2) 60%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 85% 12%, color-mix(in srgb, var(--blob3) 45%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--bg), color-mix(in srgb, var(--blob2) 18%, var(--bg)));
+}
+.mesh::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--fg) 16%, transparent) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 78%);
+}
+.blob { position: absolute; border-radius: 50%; filter: blur(65px); opacity: 0.8; animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(28px, -22px) scale(1.1); } }
 .b1 { width: 300px; height: 300px; background: var(--blob1); top: -90px; left: -80px; }
 .b2 { width: 320px; height: 320px; background: var(--blob2); bottom: -120px; right: -90px; }
-.b3 { width: 220px; height: 220px; background: var(--blob3); top: 40%; left: 55%; opacity: 0.45; }
+.b3 { width: 220px; height: 220px; background: var(--blob3); top: 40%; left: 55%; opacity: 0.45; animation-delay: -8s; }
+.b2 { animation-delay: -4s; }
 .card {
-  position: relative; width: 100%; max-width: 400px; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 20px;
-  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 28px;
+  position: relative; width: min(100%, 440px); aspect-ratio: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 20px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 40px;
   -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
   box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.4);
 }
-.label { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: center; }
-.label b { display: block; margin-top: 4px; font-family: var(--font-num); font-size: 1.5rem; letter-spacing: 0.01em; text-transform: none; color: var(--fg); font-weight: 600; }
-.ring { position: relative; width: 210px; max-width: 100%; aspect-ratio: 1; }
+/* Deep emerald glass for the tile, with its own light text colours in both themes. */
+.card {
+  --fg: #eafaf4; --muted: #a9d6c6;
+  --glass: rgba(255,255,255,0.08); --glass-strong: rgba(255,255,255,0.14); --glass-line: rgba(255,255,255,0.22);
+  --track: rgba(255,255,255,0.16);
+  background: linear-gradient(145deg, rgba(16,78,62,0.82), rgba(7,38,33,0.78));
+  color: var(--fg);
+}
+.top { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 12px; flex-wrap: wrap; }
+.label { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.label b { display: block; margin-top: 2px; font-family: var(--font-num); font-size: 1.1rem; letter-spacing: 0.03em; text-transform: none; color: var(--fg); font-weight: 600; }
+.clock { text-align: right; line-height: 1.25; }
+.clock b { display: block; font-family: var(--font-clock); font-weight: 600; font-size: 0.95rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.clock span { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ring { position: relative; width: 168px; max-width: 100%; aspect-ratio: 1; flex: none; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-.ring circle { fill: none; stroke-width: 11; }
+.ring circle { fill: none; stroke-width: 10; }
 .ring .track { stroke: var(--track); }
 .ring .bar { stroke: url(#g); stroke-linecap: round; transition: stroke-dashoffset 0.9s ease; }
 .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.center small { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.days { font-family: var(--font-num); font-weight: 700; font-size: 4.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.center small { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.days { font-family: var(--font-num); font-weight: 700; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .live {
-  font-family: var(--font-num); font-weight: 500; font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
-  padding: 6px 18px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--glass-line);
+  font-family: var(--font-clock); font-weight: 600; font-size: 1.45rem; font-variant-numeric: tabular-nums; letter-spacing: 0.08em;
+  padding: 6px 18px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--glass-line);
 }
-.next { font-size: 0.95rem; text-align: center; text-wrap: balance; color: var(--muted); }
+.next { font-size: 0.7rem; letter-spacing: 0.03em; text-align: center; text-wrap: balance; color: var(--muted); }
 .next b { color: var(--fg); font-weight: 600; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .chip {
-  font-size: 0.82rem; font-weight: 500; padding: 5px 13px; border-radius: 999px;
+  font-size: 0.6rem; font-weight: 500; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--glass-line); color: var(--muted); background: var(--glass);
 }
-.chip.done { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); }
-.clock { text-align: center; line-height: 1.2; }
-.clock b { display: block; font-family: var(--font-num); font-weight: 600; font-size: 1.15rem; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
-.clock span { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.chip.done { color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); }
 .btn {
-  font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--fg);
-  padding: 10px 20px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass-strong);
+  font: inherit; font-weight: 600; font-size: 0.68rem; letter-spacing: 0.05em; cursor: pointer; color: var(--fg);
+  padding: 8px 18px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass-strong);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .btn:hover { background: var(--glass); }
 .btn:focus-visible { outline: 2px solid var(--a2); outline-offset: 2px; }
-.btn.go { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); }
-.ask { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 0.88rem; color: var(--muted); }
-.ask[hidden] { display: none; }
-.ask div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .ring .bar { transition: none; } }
+.btn.go { color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); }
+.ask { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 0.68rem; letter-spacing: 0.03em; color: var(--muted); }
+.ask[hidden], .btn[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ring .bar { transition: none; } .blob { animation: none; } }
 </style>
 
 <div class="mesh" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
 <main class="card">
-  <div class="clock"><b id="clockTime">--:--:--</b><span id="clockDate"></span></div>
-  <div class="label">Staying away from<b>Bad Habit</b></div>
+  <div class="top">
+    <div class="label">Staying away from<b>Bad Habit</b></div>
+    <div class="clock"><b id="clockTime">--:--:--</b><span id="clockDate"></span></div>
+  </div>
   <div class="ring">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs>
@@ -121,11 +149,9 @@ body {
   <div class="chips" id="chips"></div>
   <button class="btn" id="restartBtn" type="button">Restart from now</button>
   <div class="ask" id="ask" hidden>
-    Start counting again from this moment?
-    <div>
-      <button class="btn go" id="yesBtn" type="button">Yes, restart</button>
-      <button class="btn" id="noBtn" type="button">Cancel</button>
-    </div>
+    Restart from this moment?
+    <button class="btn go" id="yesBtn" type="button">Yes</button>
+    <button class="btn" id="noBtn" type="button">Cancel</button>
   </div>
 </main>
 
